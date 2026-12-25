@@ -132,6 +132,7 @@
       tasks: [],
       invoices: [],
       expenses: [],
+      documents: [],
       aiMessages: [
         {
           role: 'bot',
@@ -624,24 +625,30 @@
     container.innerHTML = filtered.map((cs) => {
       const cl = state.clients.find((c) => c.id === cs.clientId);
       const st = statusMap[cs.status] || statusMap.active;
+      const caseDocsCount = (state.documents || []).filter((d) => d.ownerType === 'case' && d.ownerId === cs.id).length;
+      const clientDocsCount = cs.clientId ? (state.documents || []).filter((d) => d.ownerType === 'client' && d.ownerId === cs.clientId).length : 0;
+      const totalDocs = caseDocsCount + clientDocsCount;
       return `
-        <article class="entity-card">
-          <div class="entity-card-head">
-            <div>
-              <h3 class="entity-card-title">قضية رقم ${esc(cs.number)}</h3>
-              <p class="sub-muted">${esc(cs.court)} • ${esc(cs.degree || 'أول درجة')}</p>
+        <article class="entity-card entity-card-clickable">
+          <div class="entity-clickable-area" data-open-case="${cs.id}" role="button" tabindex="0">
+            <div class="entity-card-head">
+              <div>
+                <h3 class="entity-card-title">قضية رقم ${esc(cs.number)}</h3>
+                <p class="sub-muted">${esc(cs.court)} • ${esc(cs.degree || 'أول درجة')}</p>
+              </div>
+              <span class="status-badge ${st.cls}">${st.label}</span>
             </div>
-            <span class="status-badge ${st.cls}">${st.label}</span>
-          </div>
-          <div class="entity-meta-grid">
-            <div class="entity-meta-item">الموكل: <strong>${esc(cl?.name || 'غير محدد')}</strong></div>
-            <div class="entity-meta-item">الخصم: <strong>${esc(cs.opponent || '—')}</strong></div>
-            <div class="entity-meta-item">النوع: <strong>${esc(cs.type || 'مدني')}</strong></div>
-            <div class="entity-meta-item">الأتعاب المتفق عليها: <strong>${fmtMoney(cs.agreedFee)} ج</strong></div>
+            <div class="entity-meta-grid">
+              <div class="entity-meta-item">الموكل: <strong>${esc(cl?.name || 'غير محدد')}</strong></div>
+              <div class="entity-meta-item">الخصم: <strong>${esc(cs.opponent || '—')}</strong></div>
+              <div class="entity-meta-item">النوع: <strong>${esc(cs.type || 'مدني')}</strong></div>
+              <div class="entity-meta-item">الأتعاب المتفق عليها: <strong>${fmtMoney(cs.agreedFee)} ج</strong></div>
+            </div>
           </div>
           <div class="entity-actions">
-            <button type="button" class="pill-outline-btn" data-case-event="${cs.id}">${svgIcon('calendar')}<span>جدولة جلسة</span></button>
-            <button type="button" class="pill-outline-btn" data-cycle-case="${cs.id}">تغيير الحالة</button>
+            <button type="button" class="pill-outline-btn pill-docs-btn" data-open-case="${cs.id}">${svgIcon('file-text')}<span>المستندات (${totalDocs})</span></button>
+            <button type="button" class="pill-outline-btn" data-case-event="${cs.id}">${svgIcon('calendar')}<span>جلسة</span></button>
+            <button type="button" class="pill-outline-btn" data-cycle-case="${cs.id}">الحالة</button>
             <button type="button" class="pill-outline-btn" style="color:var(--danger);margin-right:auto;" data-del-case="${cs.id}">${svgIcon('trash')}</button>
           </div>
         </article>
@@ -750,27 +757,34 @@
     }
 
     el.innerHTML = list.map((cl) => {
-      const casesCount = state.cases.filter((cs) => cs.clientId === cl.id).length;
+      const clientCases = state.cases.filter((cs) => cs.clientId === cl.id);
+      const caseIds = new Set(clientCases.map((cs) => cs.id));
+      const docsCount = (state.documents || []).filter((d) =>
+        (d.ownerType === 'client' && d.ownerId === cl.id) || (d.ownerType === 'case' && caseIds.has(d.ownerId))
+      ).length;
       const paid = state.invoices.filter((i) => i.clientId === cl.id && i.status === 'paid').reduce((a, b) => a + Number(b.amount || 0), 0);
       const initials = cl.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
       const waDigits = (cl.phone || '').replace(/\D/g, '').replace(/^0/, '20');
       return `
-        <article class="entity-card">
-          <div class="client-head">
-            <div class="client-avatar">${esc(initials)}</div>
-            <div style="flex:1;min-width:0;">
-              <h3 class="entity-card-title">${esc(cl.name)}</h3>
-              <p class="sub-muted" dir="ltr" style="text-align:right;">${esc(cl.phone || 'بدون رقم')}</p>
+        <article class="entity-card entity-card-clickable">
+          <div class="entity-clickable-area" data-open-client="${cl.id}" role="button" tabindex="0">
+            <div class="client-head">
+              <div class="client-avatar">${esc(initials)}</div>
+              <div style="flex:1;min-width:0;">
+                <h3 class="entity-card-title">${esc(cl.name)}</h3>
+                <p class="sub-muted" dir="ltr" style="text-align:right;">${esc(cl.phone || 'بدون رقم')}</p>
+              </div>
+              ${cl.portalInvited ? '<span class="status-badge badge-active">مُفعّل بالبوابة</span>' : ''}
             </div>
-            ${cl.portalInvited ? '<span class="status-badge badge-active">مُفعّل بالبوابة</span>' : ''}
-          </div>
-          <div class="entity-meta-grid">
-            <div class="entity-meta-item">القضايا المرتبطة: <strong>${casesCount}</strong></div>
-            <div class="entity-meta-item">المدفوع: <strong>${fmtMoney(paid)} ج</strong></div>
+            <div class="entity-meta-grid">
+              <div class="entity-meta-item">القضايا المرتبطة: <strong>${clientCases.length}</strong></div>
+              <div class="entity-meta-item">المدفوع: <strong>${fmtMoney(paid)} ج</strong></div>
+            </div>
           </div>
           <div class="entity-actions">
-            <button type="button" class="pill-outline-btn" data-invite-client="${cl.id}">${svgIcon('send')}<span>دعوة لبوابة الموكل</span></button>
-            ${waDigits ? `<a class="pill-outline-btn" href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="text-decoration:none;">${svgIcon('message')}<span>واتساب</span></a>` : ''}
+            <button type="button" class="pill-outline-btn pill-docs-btn" data-open-client="${cl.id}">${svgIcon('file-text')}<span>الملفات والمستندات (${docsCount})</span></button>
+            <button type="button" class="pill-outline-btn" data-invite-client="${cl.id}">${svgIcon('send')}<span>دعوة</span></button>
+            ${waDigits ? `<a class="pill-outline-btn" href="https://wa.me/${waDigits}" target="_blank" rel="noopener" style="text-decoration:none;">${svgIcon('message')}</a>` : ''}
             <button type="button" class="pill-outline-btn" style="color:var(--danger);margin-right:auto;" data-del-client="${cl.id}">${svgIcon('trash')}</button>
           </div>
         </article>
@@ -810,8 +824,165 @@
       state.cases.map((c) => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>قضية ${esc(c.number)} (${esc(c.court)})</option>`).join('');
   }
 
+  /* ---------- Document Vault Helpers ---------- */
+  function ensureDocsArray() {
+    if (!Array.isArray(state.documents)) state.documents = [];
+  }
+
+  function wireInlineAddDocForm(refreshFn) {
+    const form = document.getElementById('docInlineAddForm');
+    if (!form || !window.DocVault) return;
+    window.DocVault.wireUploadDropLabels(form);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const fd = new FormData(form);
+      const filesInput = form.querySelector('input[name="files"]');
+      const files = filesInput?.files ? Array.from(filesInput.files) : [];
+      if (!files.length) { toast('اختر صورة أو ملف PDF أولاً'); return; }
+      const origText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ وضغط الصور...';
+      try {
+        ensureDocsArray();
+        const saved = await window.DocVault.saveFiles({
+          files,
+          ownerType: form.dataset.ownerType,
+          ownerId: form.dataset.ownerId,
+          category: fd.get('category'),
+          title: (fd.get('title') || '').trim()
+        });
+        state.documents.unshift(...saved);
+        saveState();
+        renderAll();
+        toast(`تم إضافة ${saved.length} مستند بنجاح ✓`);
+        refreshFn();
+      } catch (err) {
+        toast(err?.message || 'تعذر حفظ المستند');
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
+    });
+  }
+
+  function openClientDetailsModal(clientId) {
+    const cl = state.clients.find((c) => c.id === clientId);
+    if (!cl) return;
+    ensureDocsArray();
+    const clientCases = state.cases.filter((cs) => cs.clientId === cl.id);
+    const caseIds = new Set(clientCases.map((cs) => cs.id));
+    const directDocs = state.documents.filter((d) => d.ownerType === 'client' && d.ownerId === cl.id);
+    const caseDocs = state.documents.filter((d) => d.ownerType === 'case' && caseIds.has(d.ownerId));
+    const allDocs = [...directDocs, ...caseDocs];
+    const initials = cl.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('');
+
+    openModal(`ملف الموكل: ${cl.name}`, `
+      <div class="doc-modal-summary">
+        <div class="client-avatar">${esc(initials)}</div>
+        <div style="flex:1;min-width:0;">
+          <strong>${esc(cl.name)}</strong>
+          <span dir="ltr" style="text-align:right;">${esc(cl.phone || 'بدون رقم')}</span>
+          ${cl.nationalId ? `<span>الرقم القومي / السجل: ${esc(cl.nationalId)}</span>` : ''}
+          ${cl.notes ? `<span>${esc(cl.notes)}</span>` : ''}
+        </div>
+      </div>
+
+      ${clientCases.length ? `
+        <div class="doc-section-block">
+          <div class="doc-section-head"><strong>القضايا المرتبطة (${clientCases.length})</strong></div>
+          <div class="doc-linked-cases">
+            ${clientCases.map((cs) => `<button type="button" class="pill-outline-btn" data-open-case="${cs.id}">${svgIcon('briefcase')}<span>قضية ${esc(cs.number)}</span></button>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="doc-section-block">
+        <div class="doc-section-head">
+          <strong>المستندات والملفات (${allDocs.length})</strong>
+          <span class="sub-muted">التوكيل، البطاقة، عريضة الدعوى، وأي مرفقات</span>
+        </div>
+        <div class="doc-list-stack" id="modalDocsList">
+          ${allDocs.length
+            ? allDocs.map((d) => {
+                const cs = d.ownerType === 'case' ? state.cases.find((c) => c.id === d.ownerId) : null;
+                return window.DocVault.renderDocItemHTML(d, cs ? `قضية ${cs.number}` : '');
+              }).join('')
+            : `<div class="empty-dashed" style="padding:18px 12px;"><span class="empty-ico">${svgIcon('file-text')}</span><span>لا توجد مستندات مرفوعة لهذا الموكل بعد</span></div>`
+          }
+        </div>
+      </div>
+
+      ${window.DocVault ? window.DocVault.renderAddDocInlineFormHTML('client', cl.id) : ''}
+    `);
+
+    const body = document.getElementById('modalBody');
+    body.dataset.reopenType = 'client';
+    body.dataset.reopenId = cl.id;
+    wireInlineAddDocForm(() => openClientDetailsModal(cl.id));
+    if (window.DocVault) window.DocVault.hydrateThumbnails(body, allDocs);
+  }
+
+  function openCaseDetailsModal(caseId) {
+    const cs = state.cases.find((c) => c.id === caseId);
+    if (!cs) return;
+    ensureDocsArray();
+    const cl = state.clients.find((c) => c.id === cs.clientId);
+    const caseDocs = state.documents.filter((d) => d.ownerType === 'case' && d.ownerId === cs.id);
+    const clientDocs = cl ? state.documents.filter((d) => d.ownerType === 'client' && d.ownerId === cl.id) : [];
+    const allDocs = [...caseDocs, ...clientDocs];
+
+    openModal(`ملف قضية رقم ${cs.number}`, `
+      <div class="doc-modal-summary">
+        <div class="client-avatar" style="background:linear-gradient(135deg,var(--gold-300),var(--gold-500));color:var(--navy-950);">${svgIcon('scale')}</div>
+        <div style="flex:1;min-width:0;">
+          <strong>${esc(cs.court)} • ${esc(cs.degree || 'أول درجة')}</strong>
+          <span>النوع: ${esc(cs.type || 'مدني')} • الأتعاب: ${fmtMoney(cs.agreedFee)} ج</span>
+          <span>الموكل: ${cl ? `<button type="button" class="inline-link-btn" data-open-client="${cl.id}">${esc(cl.name)}</button>` : 'غير محدد'}</span>
+          ${cs.opponent ? `<span>الخصم: ${esc(cs.opponent)}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="doc-section-block">
+        <div class="doc-section-head">
+          <strong>مستندات القضية (${caseDocs.length})</strong>
+          <span class="sub-muted">عريضة الدعوى، المحاضر، الأحكام</span>
+        </div>
+        <div class="doc-list-stack">
+          ${caseDocs.length
+            ? caseDocs.map((d) => window.DocVault.renderDocItemHTML(d)).join('')
+            : `<div class="empty-dashed" style="padding:16px 12px;"><span class="empty-ico">${svgIcon('file-text')}</span><span>لا توجد مستندات مرفوعة لهذه القضية بعد</span></div>`
+          }
+        </div>
+      </div>
+
+      ${cl ? `
+        <div class="doc-section-block">
+          <div class="doc-section-head">
+            <strong>مستندات الموكل (${clientDocs.length})</strong>
+            <span class="sub-muted">التوكيل وصورة البطاقة الخاصة بـ ${esc(cl.name)}</span>
+          </div>
+          <div class="doc-list-stack">
+            ${clientDocs.length
+              ? clientDocs.map((d) => window.DocVault.renderDocItemHTML(d, 'ملف الموكل')).join('')
+              : `<div class="empty-dashed" style="padding:14px 12px;"><span>لم تُرفع صورة التوكيل أو البطاقة للموكل بعد</span></div>`
+            }
+          </div>
+        </div>
+      ` : ''}
+
+      ${window.DocVault ? window.DocVault.renderAddDocInlineFormHTML('case', cs.id) : ''}
+    `);
+
+    const body = document.getElementById('modalBody');
+    body.dataset.reopenType = 'case';
+    body.dataset.reopenId = cs.id;
+    wireInlineAddDocForm(() => openCaseDetailsModal(cs.id));
+    if (window.DocVault) window.DocVault.hydrateThumbnails(body, allDocs);
+  }
+
   /* ---------- Forms / Modals ---------- */
   function openAddClientModal() {
+    const uploadHTML = window.DocVault ? window.DocVault.buildQuickUploadFieldsHTML('client') : '';
     openModal('إضافة موكل جديد', `
       <form id="formAddClient" class="form-grid">
         <div class="field"><label>اسم الموكل بالكامل *</label><input name="name" required placeholder="مثال: أحمد محمود الشريف" /></div>
@@ -820,29 +991,57 @@
           <div class="field"><label>الرقم القومي / السجل</label><input name="nationalId" placeholder="اختياري" /></div>
         </div>
         <div class="field"><label>ملاحظات</label><textarea name="notes" rows="2" placeholder="طبيعة التوكيل أو الملاحظات..."></textarea></div>
+        ${uploadHTML}
         <div class="form-actions">
           <button type="button" class="btn-ghost" data-close-modal>إلغاء</button>
-          <button type="submit" class="btn-gold">حفظ الموكل</button>
+          <button type="submit" class="btn-gold">حفظ الموكل والمستندات</button>
         </div>
       </form>
     `);
-    document.getElementById('formAddClient').addEventListener('submit', (e) => {
+    const form = document.getElementById('formAddClient');
+    if (window.DocVault) window.DocVault.wireUploadDropLabels(form);
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      state.clients.unshift({
-        id: uid('cl'),
-        name: fd.get('name').trim(),
-        phone: fd.get('phone').trim(),
-        nationalId: fd.get('nationalId').trim(),
-        notes: fd.get('notes').trim(),
-        portalInvited: false
-      });
-      saveState(); closeModal(); renderAll();
-      toast('تم إضافة الموكل بنجاح ✓');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const fd = new FormData(form);
+      const clientId = uid('cl');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ...';
+      try {
+        state.clients.unshift({
+          id: clientId,
+          name: fd.get('name').trim(),
+          phone: fd.get('phone').trim(),
+          nationalId: fd.get('nationalId').trim(),
+          notes: fd.get('notes').trim(),
+          portalInvited: false
+        });
+        ensureDocsArray();
+        let addedDocs = 0;
+        if (window.DocVault) {
+          const poaFiles = Array.from(form.querySelector('input[name="doc_poa"]')?.files || []);
+          const idFiles = Array.from(form.querySelector('input[name="doc_id"]')?.files || []);
+          const otherFiles = Array.from(form.querySelector('input[name="doc_other"]')?.files || []);
+          const jobs = [
+            poaFiles.length ? window.DocVault.saveFiles({ files: poaFiles, ownerType: 'client', ownerId: clientId, category: 'poa', title: 'صورة التوكيل' }) : [],
+            idFiles.length ? window.DocVault.saveFiles({ files: idFiles, ownerType: 'client', ownerId: clientId, category: 'id_card', title: 'صورة البطاقة' }) : [],
+            otherFiles.length ? window.DocVault.saveFiles({ files: otherFiles, ownerType: 'client', ownerId: clientId, category: 'other' }) : []
+          ];
+          const results = await Promise.all(jobs);
+          results.forEach((arr) => { state.documents.unshift(...arr); addedDocs += arr.length; });
+        }
+        saveState(); closeModal(); renderAll();
+        toast(addedDocs ? `تم حفظ الموكل وإرفاق ${addedDocs} مستند ✓` : 'تم إضافة الموكل بنجاح ✓');
+      } catch (err) {
+        toast(err?.message || 'حدث خطأ أثناء حفظ المستندات');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ الموكل والمستندات';
+      }
     });
   }
 
   function openAddCaseModal() {
+    const uploadHTML = window.DocVault ? window.DocVault.buildQuickUploadFieldsHTML('case') : '';
     openModal('إضافة قضية جديدة', `
       <form id="formAddCase" class="form-grid">
         <div class="form-row-2">
@@ -862,28 +1061,53 @@
           <div class="field"><label>الموكل</label><select name="clientId">${clientOptionsHTML()}</select></div>
           <div class="field"><label>الخصم</label><input name="opponent" placeholder="اسم الخصم" /></div>
         </div>
+        ${uploadHTML}
         <div class="form-actions">
           <button type="button" class="btn-ghost" data-close-modal>إلغاء</button>
-          <button type="submit" class="btn-gold">حفظ القضية</button>
+          <button type="submit" class="btn-gold">حفظ القضية والمستندات</button>
         </div>
       </form>
     `);
-    document.getElementById('formAddCase').addEventListener('submit', (e) => {
+    const form = document.getElementById('formAddCase');
+    if (window.DocVault) window.DocVault.wireUploadDropLabels(form);
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      state.cases.unshift({
-        id: uid('cs'),
-        number: fd.get('number').trim(),
-        type: fd.get('type'),
-        court: fd.get('court').trim(),
-        degree: fd.get('degree'),
-        agreedFee: Number(fd.get('agreedFee') || 0),
-        clientId: fd.get('clientId'),
-        opponent: fd.get('opponent').trim(),
-        status: 'active'
-      });
-      saveState(); closeModal(); renderAll();
-      toast('تم إضافة القضية بنجاح ✓');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const fd = new FormData(form);
+      const caseId = uid('cs');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ...';
+      try {
+        state.cases.unshift({
+          id: caseId,
+          number: fd.get('number').trim(),
+          type: fd.get('type'),
+          court: fd.get('court').trim(),
+          degree: fd.get('degree'),
+          agreedFee: Number(fd.get('agreedFee') || 0),
+          clientId: fd.get('clientId'),
+          opponent: fd.get('opponent').trim(),
+          status: 'active'
+        });
+        ensureDocsArray();
+        let addedDocs = 0;
+        if (window.DocVault) {
+          const petFiles = Array.from(form.querySelector('input[name="doc_petition"]')?.files || []);
+          const otherFiles = Array.from(form.querySelector('input[name="doc_other"]')?.files || []);
+          const jobs = [
+            petFiles.length ? window.DocVault.saveFiles({ files: petFiles, ownerType: 'case', ownerId: caseId, category: 'petition', title: 'عريضة الدعوى' }) : [],
+            otherFiles.length ? window.DocVault.saveFiles({ files: otherFiles, ownerType: 'case', ownerId: caseId, category: 'other' }) : []
+          ];
+          const results = await Promise.all(jobs);
+          results.forEach((arr) => { state.documents.unshift(...arr); addedDocs += arr.length; });
+        }
+        saveState(); closeModal(); renderAll();
+        toast(addedDocs ? `تم حفظ القضية وإرفاق ${addedDocs} مستند ✓` : 'تم إضافة القضية بنجاح ✓');
+      } catch (err) {
+        toast(err?.message || 'حدث خطأ أثناء حفظ المستندات');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ القضية والمستندات';
+      }
     });
   }
 
@@ -1491,9 +1715,48 @@
         }
         return;
       }
+      const openClientBtn = e.target.closest('[data-open-client]');
+      if (openClientBtn) {
+        openClientDetailsModal(openClientBtn.dataset.openClient);
+        return;
+      }
+      const openCaseBtn = e.target.closest('[data-open-case]');
+      if (openCaseBtn) {
+        openCaseDetailsModal(openCaseBtn.dataset.openCase);
+        return;
+      }
+      const prevDocBtn = e.target.closest('[data-preview-doc]');
+      if (prevDocBtn && window.DocVault) {
+        ensureDocsArray();
+        const doc = state.documents.find((d) => d.id === prevDocBtn.dataset.previewDoc);
+        if (doc) window.DocVault.openLightbox(doc);
+        return;
+      }
+      const delDocBtn = e.target.closest('[data-delete-doc]');
+      if (delDocBtn && window.DocVault) {
+        ensureDocsArray();
+        const docId = delDocBtn.dataset.deleteDoc;
+        const doc = state.documents.find((d) => d.id === docId);
+        if (doc && confirm(`هل تريد حذف المستند "${doc.title}"؟`)) {
+          window.DocVault.deleteFile(doc);
+          state.documents = state.documents.filter((d) => d.id !== docId);
+          saveState();
+          renderAll();
+          const body = document.getElementById('modalBody');
+          if (body?.dataset.reopenType === 'client') openClientDetailsModal(body.dataset.reopenId);
+          else if (body?.dataset.reopenType === 'case') openCaseDetailsModal(body.dataset.reopenId);
+          toast('تم حذف المستند');
+        }
+        return;
+      }
       const delCase = e.target.closest('[data-del-case]');
       if (delCase) {
-        state.cases = state.cases.filter((x) => x.id !== delCase.dataset.delCase);
+        const cid = delCase.dataset.delCase;
+        ensureDocsArray();
+        const orphanDocs = state.documents.filter((d) => d.ownerType === 'case' && d.ownerId === cid);
+        if (window.DocVault) orphanDocs.forEach((d) => window.DocVault.deleteFile(d));
+        state.documents = state.documents.filter((d) => !(d.ownerType === 'case' && d.ownerId === cid));
+        state.cases = state.cases.filter((x) => x.id !== cid);
         saveState(); renderAll(); toast('تم حذف القضية');
         return;
       }
@@ -1522,7 +1785,12 @@
       }
       const delCl = e.target.closest('[data-del-client]');
       if (delCl) {
-        state.clients = state.clients.filter((x) => x.id !== delCl.dataset.delClient);
+        const clId = delCl.dataset.delClient;
+        ensureDocsArray();
+        const orphanDocs = state.documents.filter((d) => d.ownerType === 'client' && d.ownerId === clId);
+        if (window.DocVault) orphanDocs.forEach((d) => window.DocVault.deleteFile(d));
+        state.documents = state.documents.filter((d) => !(d.ownerType === 'client' && d.ownerId === clId));
+        state.clients = state.clients.filter((x) => x.id !== clId);
         saveState(); renderAll(); toast('تم حذف الموكل');
         return;
       }

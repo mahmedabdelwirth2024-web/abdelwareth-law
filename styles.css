@@ -2826,3 +2826,361 @@ svg.ico {
   }
 }
 
+/* =========================================================
+   Document Vault (POA, ID Card, Petition & Attachments)
+   ========================================================= */
+.entity-card-clickable .entity-clickable-area {
+  cursor: pointer;
+  border-radius: 12px;
+  transition: opacity 0.15s ease;
+}
+
+.entity-card-clickable .entity-clickable-area:hover {
+  opacity: 0.9;
+}
+
+.pill-docs-btn {
+  background: var(--gold-soft);
+  border-color: rgba(216, 150, 20, 0.48);
+  color: var(--gold-600);
+  font-weight: 800;
+}
+
+[data-theme="dark"] .pill-docs-btn {
+  color: var(--gold-300);
+}
+
+.doc-form-section {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.doc-form-section-title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.doc-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.doc-drop-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  padding: 12px 10px;
+  border-radius: 13px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+  min-height: 86px;
+}
+
+.doc-drop-box:hover {
+  border-color: var(--gold-500);
+  background: var(--gold-soft);
+}
+
+.doc-drop-box.has-file {
+  border-style: solid;
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.doc-drop-box input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.doc-drop-wide {
+  grid-column: 1 / -1;
+  min-height: 72px;
+}
+
+.doc-drop-compact {
+  min-height: 70px;
+  padding: 10px;
+}
+
+.doc-drop-ico {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.doc-drop-box strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.doc-drop-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-drop-box.has-file .doc-drop-sub {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.doc-modal-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.doc-modal-summary strong {
+  display: block;
+  font-size: 0.96rem;
+  color: var(--text);
+}
+
+.doc-modal-summary span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.inline-link-btn {
+  color: var(--gold-600);
+  font-weight: 700;
+  text-decoration: underline;
+  font-size: inherit;
+}
+
+[data-theme="dark"] .inline-link-btn {
+  color: var(--gold-300);
+}
+
+.doc-section-block {
+  margin-bottom: 14px;
+}
+
+.doc-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.doc-section-head strong {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.doc-linked-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.doc-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-item-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.doc-item-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--bg-accent);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--navy-800);
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+
+[data-theme="dark"] .doc-item-thumb {
+  color: var(--gold-300);
+}
+
+.doc-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.doc-item-info {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.doc-item-info strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.doc-cat-pill {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  border: 1px solid;
+  font-weight: 700;
+  font-size: 0.69rem;
+}
+
+.doc-context-pill {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-accent);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.69rem;
+}
+
+.doc-cloud-tag {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.doc-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.doc-inline-add {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 15px;
+  background: var(--surface-alt);
+  border: 1.5px dashed rgba(216, 150, 20, 0.55);
+}
+
+.doc-inline-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--gold-600);
+  margin-bottom: 10px;
+}
+
+[data-theme="dark"] .doc-inline-title {
+  color: var(--gold-300);
+}
+
+/* Fullscreen Lightbox Viewer */
+.doc-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(5, 11, 22, 0.94);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.doc-lightbox-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(11, 30, 61, 0.9);
+  border-bottom: 1px solid rgba(244, 193, 78, 0.25);
+  color: #fff;
+}
+
+.doc-lightbox-title strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.doc-lightbox-title span {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.doc-lightbox-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-lightbox-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.doc-preview-img {
+  max-width: 100%;
+  max-height: 82vh;
+  border-radius: 10px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+  object-fit: contain;
+}
+
+.doc-pdf-frame {
+  width: min(920px, 100%);
+  height: 82vh;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+}
+
+

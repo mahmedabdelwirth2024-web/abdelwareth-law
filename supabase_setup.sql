@@ -27,3 +27,16 @@ begin
 exception when duplicate_object then
   null;
 end $$;
+
+-- إنشاء حاوية ملفات خاصة (Storage) لحفظ صور التوكيل والبطاقة وعريضة الدعوى ومزامنتها
+insert into storage.buckets (id, name, public)
+values ('office_docs', 'office_docs', false)
+on conflict (id) do nothing;
+
+drop policy if exists "Users manage own office docs" on storage.objects;
+create policy "Users manage own office docs"
+  on storage.objects
+  for all
+  using (bucket_id = 'office_docs' and auth.uid()::text = (storage.foldername(name))[1])
+  with check (bucket_id = 'office_docs' and auth.uid()::text = (storage.foldername(name))[1]);
+

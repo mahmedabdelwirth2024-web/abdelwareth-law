@@ -30,7 +30,18 @@ begin
   alter publication supabase_realtime add table public.office_state;
 exception when duplicate_object then
   null;
-end $$;`;
+end $$;
+
+insert into storage.buckets (id, name, public)
+values ('office_docs', 'office_docs', false)
+on conflict (id) do nothing;
+
+drop policy if exists "Users manage own office docs" on storage.objects;
+create policy "Users manage own office docs"
+  on storage.objects
+  for all
+  using (bucket_id = 'office_docs' and auth.uid()::text = (storage.foldername(name))[1])
+  with check (bucket_id = 'office_docs' and auth.uid()::text = (storage.foldername(name))[1]);`;
 
   let client = null;
   let session = null;
@@ -489,7 +500,8 @@ end $$;`;
     schedulePush,
     pushNow: () => pushState({ silent: false }),
     pullNow: () => pullState({ force: true, silent: false }),
-    getStatus: () => ({ status, detail: statusDetail })
+    getStatus: () => ({ status, detail: statusDetail }),
+    getClientInfo: () => (client && session ? { client, userId: session.user.id } : null)
   };
 
   if (document.readyState === 'loading') {

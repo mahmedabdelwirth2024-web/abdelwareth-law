@@ -1,8 +1,9 @@
-const CACHE_NAME = 'abdelwareth-law-v2';
+const CACHE_NAME = 'abdelwareth-law-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './docs.js',
   './app.js',
   './sync.js',
   './manifest.json',

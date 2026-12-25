@@ -1,0 +1,53 @@
+{
+  "name": "محمد عبدالوارث للمحاماة والاستشارات القانونية",
+  "short_name": "محمد عبدالوارث",
+  "description": "منصة إدارة مكتب الأستاذ محمد عبدالوارث للمحاماة — القضايا والموكلين والجلسات والأتعاب والأجندة القضائية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1e3d",
+  "theme_color": "#0b1e3d",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "قضية جديدة",
+      "short_name": "قضية",
+      "url": "./index.html#cases",
+      "icons": [{ "src": "assets/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "الأجندة والتقويم",
+      "short_name": "التقويم",
+      "url": "./index.html#calendar",
+      "icons": [{ "src": "assets/icon-96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "الموكلين",
+      "short_name": "الموكلين",
+      "url": "./index.html#clients",
+      "icons": [{ "src": "assets/icon-96.png", "sizes": "96x96" }]
+    }
+  ]
+}

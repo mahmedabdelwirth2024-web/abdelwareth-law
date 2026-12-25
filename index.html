@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>محمد عبدالوارث | مكتب المحاماة والاستشارات القانونية</title>
+  <meta name="description" content="منصة مكتب الأستاذ محمد عبدالوارث للمحاماة والاستشارات القانونية — إدارة القضايا والموكلين والجلسات والأتعاب والأجندة القضائية." />
+  <meta name="theme-color" content="#0b1e3d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="محمد عبدالوارث" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon-96.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar (visible on >= 960px) -->
+    <aside class="desktop-sidebar" id="desktopSidebar" aria-label="القائمة الرئيسية">
+      <div class="sidebar-brand">
+        <div class="brand-logo-wrap">
+          <img src="assets/logo-96.jpg" alt="شعار محمد عبدالوارث للمحاماة" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-office-short>محمد عبدالوارث</span>
+          <span class="brand-sub">ABDELWARETH LAW</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="sidebar-link active" data-route="home">
+          <span class="nav-icon" data-icon="home"></span>
+          <span>الرئيسية</span>
+        </button>
+        <button type="button" class="sidebar-link" data-route="cases">
+          <span class="nav-icon" data-icon="briefcase"></span>
+          <span>القضايا</span>
+          <span class="sidebar-badge" id="sideBadgeCases" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-route="calendar">
+          <span class="nav-icon" data-icon="calendar"></span>
+          <span>التقويم</span>
+          <span class="sidebar-badge" id="sideBadgeHearings" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-route="clients">
+          <span class="nav-icon" data-icon="users"></span>
+          <span>الموكلين</span>
+          <span class="sidebar-badge" id="sideBadgeClients" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-route="more">
+          <span class="nav-icon" data-icon="grid"></span>
+          <span>المزيد</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-quick-actions">
+        <button type="button" class="btn-gold btn-full" id="sidebarNewCaseBtn">
+          <span data-icon="plus"></span>
+          <span>قضية جديدة</span>
+        </button>
+        <button type="button" class="sidebar-tool-btn" id="sidebarAiBtn">
+          <span data-icon="bot"></span>
+          <span>المساعد القانوني الذكي</span>
+        </button>
+        <button type="button" class="sidebar-tool-btn" id="sidebarDemoBtn">
+          <span data-icon="sparkles"></span>
+          <span>تحميل بيانات تجريبية</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="lawyer-chip">
+          <div class="lawyer-avatar" id="sidebarAvatar">م ع</div>
+          <div class="lawyer-meta">
+            <strong data-office-lawyer>محمد عبدالوارث</strong>
+            <span>محامٍ ومستشار قانوني</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Drawer Backdrop & Panel -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="قائمة المكتب" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="brand-logo-wrap">
+          <img src="assets/logo-96.jpg" alt="شعار محمد عبدالوارث" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-office-short>محمد عبدالوارث</span>
+          <span class="brand-sub">للمحاماة والاستشارات القانونية</span>
+        </div>
+        <button type="button" class="icon-btn-dark drawer-close" id="drawerCloseBtn" aria-label="إغلاق القائمة">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <button type="button" class="drawer-item" data-route="home"><span data-icon="home"></span><span>الرئيسية</span></button>
+        <button type="button" class="drawer-item" data-route="cases"><span data-icon="briefcase"></span><span>إدارة القضايا</span></button>
+        <button type="button" class="drawer-item" data-route="calendar"><span data-icon="calendar"></span><span>الأجندة والتقويم</span></button>
+        <button type="button" class="drawer-item" data-route="clients"><span data-icon="users"></span><span>سجل الموكلين وبوابة الموكل</span></button>
+        <button type="button" class="drawer-item" data-action="open-ai"><span data-icon="bot"></span><span>المساعد القانوني الذكي</span></button>
+        <button type="button" class="drawer-item" data-action="open-finance"><span data-icon="wallet"></span><span>الأتعاب والمصروفات</span></button>
+        <button type="button" class="drawer-item" data-action="open-reminders"><span data-icon="message"></span><span>تذكيرات واتساب للجلسات</span></button>
+        <button type="button" class="drawer-item" data-action="open-settings"><span data-icon="settings"></span><span>إعدادات المكتب</span></button>
+        <hr class="drawer-sep" />
+        <button type="button" class="drawer-item drawer-item-gold" data-action="load-demo"><span data-icon="sparkles"></span><span>تحميل بيانات تجريبية للمعاينة</span></button>
+        <button type="button" class="drawer-item" data-action="start-tour"><span data-icon="play"></span><span>جولة إرشادية في الموقع</span></button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Top App Bar (Deep Navy + Gold) -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-right">
+            <button type="button" class="header-square-btn" id="menuToggleBtn" aria-label="فتح القائمة">
+              <span data-icon="menu"></span>
+            </button>
+            <button type="button" class="topbar-brand" data-route="home" aria-label="العودة للرئيسية">
+              <img src="assets/logo-96.jpg" alt="شعار محمد عبدالوارث" class="topbar-logo" />
+              <span class="topbar-title" data-office-short>محمد عبدالوارث</span>
+            </button>
+          </div>
+
+          <div class="topbar-left">
+            <button type="button" class="sync-pill-btn" id="syncHeaderBtn" data-action="open-sync" data-sync-state="off" title="المزامنة السحابية (Supabase)" aria-label="المزامنة السحابية">
+              <span class="sync-dot sync-dot-off" id="syncStatusDot"></span>
+              <span data-icon="cloud"></span>
+              <span class="sync-pill-label" id="syncHeaderLabel">سحابة</span>
+            </button>
+            <button type="button" class="header-icon-btn" id="installBtn" title="تثبيت التطبيق" aria-label="تثبيت التطبيق">
+              <span data-icon="download"></span>
+            </button>
+            <button type="button" class="header-icon-btn" id="searchToggleBtn" title="بحث شامل" aria-label="بحث شامل">
+              <span data-icon="search"></span>
+            </button>
+            <button type="button" class="header-icon-btn" id="themeToggleBtn" title="الوضع الليلي / النهاري" aria-label="تبديل المظهر">
+              <span data-icon="moon" id="themeIcon"></span>
+            </button>
+            <button type="button" class="header-icon-btn has-dot" id="notifBtn" title="الإشعارات والتذكيرات" aria-label="الإشعارات">
+              <span data-icon="bell"></span>
+              <span class="notif-dot" id="notifDot" hidden></span>
+            </button>
+            <button type="button" class="header-plain-btn" id="profileBtn" title="إعدادات المكتب" aria-label="إعدادات المكتب">
+              <span data-icon="settings"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Content -->
+      <main class="page-container" id="pageContainer">
+        <!-- HOME VIEW -->
+        <section class="view active" id="view-home" data-view="home">
+          <!-- WhatsApp Reminder Strip -->
+          <div class="wa-strip" id="waStrip" role="status">
+            <button type="button" class="wa-strip-content" id="waStripBtn">
+              <span class="wa-strip-ribbon" aria-hidden="true"></span>
+              <span class="wa-strip-icon" data-icon="message"></span>
+              <span class="wa-strip-text">
+                عندك جلسات بكرة؟ <strong class="text-gold">دوسة واحدة</strong> من هنا تبعت لكل موكل رسالة تذكير على واتساب
+              </span>
+            </button>
+            <button type="button" class="wa-strip-close" id="waStripClose" aria-label="إخفاء الشريط">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+
+          <!-- Hero Welcome Card -->
+          <div class="hero-card" id="heroCard">
+            <div class="hero-top">
+              <div class="hero-greeting">
+                <p class="hero-time-greet" id="greetingText">مساء الخير</p>
+                <h1 class="hero-name" data-office-lawyer>محمد عبدالوارث</h1>
+                <p class="hero-subtitle-line" id="officeTagline">مكتب المحاماة والاستشارات القانونية</p>
+                <p class="hero-date" id="todayDateText">الأربعاء، 23 ديسمبر، 2026</p>
+              </div>
+              <div class="hero-emblem" aria-hidden="true">
+                <div class="hero-logo-blend">
+                  <img src="assets/logo-256.jpg" alt="شعار مكتب محمد عبدالوارث" class="hero-logo-img" />
+                </div>
+                <div class="hero-brand-caption">
+                  <span class="hero-caption-ar" data-office-short>محمد عبدالوارث</span>
+                  <span class="hero-caption-en">ABDELWARETH</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-balance-box">
+              <span class="hero-balance-label" id="heroBalanceLabel">اللي فضل معاك • الشهر</span>
+              <div class="hero-balance-value">
+                <span class="hero-balance-num" id="heroNetBalance">0</span>
+                <span class="hero-balance-currency">ج</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Demo Hint (subtle, removable once data exists) -->
+          <div class="demo-hint-bar" id="demoHintBar">
+            <span class="demo-hint-text">المكتب جاهز فارغ للبدء — أو جرّب معاينة البيانات والمخططات فوراً</span>
+            <button type="button" class="demo-hint-btn" id="inlineDemoBtn">
+              <span data-icon="sparkles"></span>
+              <span>بيانات تجريبية</span>
+            </button>
+          </div>
+
+          <!-- Your Day Section -->
+          <div class="section-block">
+            <div class="section-heading">
+              <span class="section-ico-bolt" data-icon="zap"></span>
+              <h2>يومك</h2>
+            </div>
+            <div class="today-cards-grid">
+              <button type="button" class="day-card" id="dayCardHearings" data-route="calendar">
+                <span class="day-card-icon" data-icon="calendar"></span>
+                <div class="day-card-body">
+                  <strong class="day-card-title"><span id="dayHearingsCount">0</span> جلسات النهارده</strong>
+                  <span class="day-card-sub" id="dayHearingsSub">مفيش جلسات النهارده</span>
+                </div>
+              </button>
+
+              <button type="button" class="day-card" id="dayCardTasks" data-action="scroll-tasks">
+                <span class="day-card-icon" data-icon="clock"></span>
+                <div class="day-card-body">
+                  <strong class="day-card-title"><span id="dayTasksCount">0</span> مهام متأخرة</strong>
+                  <span class="day-card-sub" id="dayTasksSub">مفيش حاجة متأخرة</span>
+                </div>
+              </button>
+
+              <button type="button" class="day-card" id="dayCardFees" data-action="open-finance">
+                <span class="day-card-icon" data-icon="banknote"></span>
+                <div class="day-card-body">
+                  <strong class="day-card-title"><span id="dayFeesCount">0</span> أتعاب فات ميعادها</strong>
+                  <span class="day-card-sub" id="dayFeesSub">مفيش مستحقات متأخرة</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Feature Carousel Banner -->
+          <div class="carousel-section" aria-roledescription="carousel">
+            <div class="carousel-track" id="carouselTrack">
+              <!-- Slide 1: AI Legal Assistant -->
+              <article class="promo-slide active" data-slide="0">
+                <div class="promo-content">
+                  <h3>المساعد القانوني الذكي</h3>
+                  <p>اسأل بالعامية، وحلّل عقد أو قضية وطلّع المخاطر والدفوع.</p>
+                  <button type="button" class="btn-gold" data-action="open-ai">جرّب المساعد</button>
+                </div>
+                <div class="promo-visual" aria-hidden="true">
+                  <div class="promo-orb promo-orb-bot">
+                    <span class="orb-spark s1"></span>
+                    <span class="orb-spark s2"></span>
+                    <span class="orb-spark s3"></span>
+                    <span data-icon="bot-face"></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Slide 2: Agenda -->
+              <article class="promo-slide" data-slide="1">
+                <div class="promo-content">
+                  <h3>جلساتك ومواعيدك في أجندة واحدة</h3>
+                  <p>جلسة، مهمة، موعد طعن — كل نوع بلونه وتذكير قبل ميعاده.</p>
+                  <button type="button" class="btn-gold" data-route="calendar">افتح الأجندة</button>
+                </div>
+                <div class="promo-visual" aria-hidden="true">
+                  <div class="promo-orb promo-orb-cal">
+                    <span data-icon="calendar-check"></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Slide 3: Client Portal -->
+              <article class="promo-slide" data-slide="2">
+                <div class="promo-content">
+                  <h3>بوابة الموكلين الخاصة بمكتبك</h3>
+                  <p>شارك كل موكل رابط متابعة يرى منه جلساته وحالة قضيته بسهولة.</p>
+                  <button type="button" class="btn-gold" data-route="clients">إدارة الموكلين</button>
+                </div>
+                <div class="promo-visual" aria-hidden="true">
+                  <div class="promo-orb promo-orb-users">
+                    <span data-icon="shield-check"></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Slide 4: Fees & Finance -->
+              <article class="promo-slide" data-slide="3">
+                <div class="promo-content">
+                  <h3>تحكم كامل في الأتعاب والمصاريف</h3>
+                  <p>سجّل كل دفعة ومصروف قضائي واعرف صافي أرباح المكتب لحظة بلحظة.</p>
+                  <button type="button" class="btn-gold" data-action="open-finance">إدارة الحسابات</button>
+                </div>
+                <div class="promo-visual" aria-hidden="true">
+                  <div class="promo-orb promo-orb-money">
+                    <span data-icon="wallet"></span>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="شرائح المميزات">
+              <button type="button" class="dot active" data-goto="0" aria-label="الشريحة 1"></button>
+              <button type="button" class="dot" data-goto="1" aria-label="الشريحة 2"></button>
+              <button type="button" class="dot" data-goto="2" aria-label="الشريحة 3"></button>
+              <button type="button" class="dot" data-goto="3" aria-label="الشريحة 4"></button>
+            </div>
+          </div>
+
+          <!-- Home 2-column responsive layout on desktop -->
+          <div class="home-main-grid">
+            <!-- Onboarding Checklist -->
+            <div class="panel-card checklist-card" id="checklistCard">
+              <div class="panel-head-row">
+                <div class="panel-head-title">
+                  <span class="ico-gold" data-icon="rocket"></span>
+                  <h2>ابدأ مع مكتبك خطوة بخطوة</h2>
+                </div>
+                <button type="button" class="panel-close-btn" id="closeChecklistBtn" aria-label="إخفاء قائمة البداية">
+                  <span data-icon="x"></span>
+                </button>
+              </div>
+              <p class="checklist-meta" id="checklistMeta">خلّصت 0 من 6 — كل خطوة بتفتحلك الفورم على طول</p>
+              <div class="progress-track">
+                <div class="progress-fill" id="checklistProgress" style="width: 0%;"></div>
+              </div>
+              <div class="steps-list" id="onboardingSteps"></div>
+            </div>
+
+            <!-- Right/Secondary Column Stack: Quick Actions + Overview -->
+            <div class="home-side-stack">
+              <!-- Quick Actions -->
+              <div class="panel-card quick-actions-card">
+                <div class="panel-head-row">
+                  <h2>إجراءات سريعة</h2>
+                  <span class="dark-badge-icon" data-icon="zap"></span>
+                </div>
+                <div class="quick-grid">
+                  <button type="button" class="quick-tile" data-action="add-case">
+                    <span class="quick-tile-ico" data-icon="folder-plus"></span>
+                    <span class="quick-tile-label">قضية جديدة</span>
+                  </button>
+                  <button type="button" class="quick-tile" data-action="add-client">
+                    <span class="quick-tile-ico" data-icon="user-plus"></span>
+                    <span class="quick-tile-label">موكل جديد</span>
+                  </button>
+                  <button type="button" class="quick-tile" data-action="add-task">
+                    <span class="quick-tile-ico" data-icon="check-square"></span>
+                    <span class="quick-tile-label">مهمة جديدة</span>
+                  </button>
+                  <button type="button" class="quick-tile" data-action="add-invoice">
+                    <span class="quick-tile-ico" data-icon="file-text"></span>
+                    <span class="quick-tile-label">فاتورة جديدة</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Overview Stats -->
+              <div class="section-block overview-block">
+                <div class="section-heading section-heading-accent">
+                  <span class="accent-bar"></span>
+                  <span class="ico-gold-soft" data-icon="bar-chart"></span>
+                  <h2>نظرة عامة</h2>
+                </div>
+                <div class="period-tabs" id="periodTabs" role="tablist">
+                  <button type="button" class="period-btn" data-period="7d">7 أيام</button>
+                  <button type="button" class="period-btn" data-period="30d">30 يوم</button>
+                  <button type="button" class="period-btn active" data-period="month">الشهر</button>
+                  <button type="button" class="period-btn" data-period="3m">3 شهور</button>
+                  <button type="button" class="period-btn" data-period="year">السنة</button>
+                </div>
+                <div class="kpi-grid">
+                  <div class="kpi-card">
+                    <span class="kpi-watermark" data-icon="scale"></span>
+                    <span class="kpi-ico kpi-ico-gold" data-icon="scale"></span>
+                    <div class="kpi-body">
+                      <span class="kpi-label">القضايا النشطة</span>
+                      <strong class="kpi-val" id="kpiCases">0</strong>
+                    </div>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-watermark" data-icon="users"></span>
+                    <span class="kpi-ico kpi-ico-navy" data-icon="users"></span>
+                    <div class="kpi-body">
+                      <span class="kpi-label">الموكلين</span>
+                      <strong class="kpi-val" id="kpiClients">0</strong>
+                    </div>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-watermark" data-icon="calendar"></span>
+                    <span class="kpi-ico kpi-ico-gold" data-icon="calendar"></span>
+                    <div class="kpi-body">
+                      <span class="kpi-label">جلسات النهارده</span>
+                      <strong class="kpi-val" id="kpiHearings">0</strong>
+                    </div>
+                  </div>
+                  <div class="kpi-card">
+                    <span class="kpi-watermark" data-icon="check-square"></span>
+                    <span class="kpi-ico kpi-ico-navy" data-icon="check-square"></span>
+                    <div class="kpi-body">
+                      <span class="kpi-label">مهام مفتوحة</span>
+                      <strong class="kpi-val" id="kpiTasks">0</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Performance Card -->
+          <div class="panel-card finance-card">
+            <div class="finance-head">
+              <div class="finance-title-block">
+                <span class="accent-bar-v"></span>
+                <span class="ico-gold" data-icon="trending-up"></span>
+                <h2>الأداء المالي</h2>
+              </div>
+              <div class="finance-totals">
+                <span>الإيرادات <strong id="totalRevenueText">0</strong></span>
+                <span>المصاريف <strong id="totalExpensesText">0</strong></span>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot dot-gold"></i> الإيرادات</span>
+              <span class="legend-item"><i class="legend-dot dot-navy"></i> المصاريف</span>
+            </div>
+            <div class="chart-container" id="financeChart"></div>
+          </div>
+
+          <!-- Expenses & Income Breakdown -->
+          <div class="breakdown-grid">
+            <div class="panel-card breakdown-card">
+              <div class="breakdown-head">
+                <span class="dark-badge-icon" data-icon="receipt"></span>
+                <h3>توزيع المصاريف</h3>
+                <button type="button" class="mini-action-btn" data-action="add-expense">+ مصروف</button>
+              </div>
+              <div class="breakdown-body" id="expensesBreakdown"></div>
+            </div>
+
+            <div class="panel-card breakdown-card">
+              <div class="breakdown-head">
+                <span class="dark-badge-icon" data-icon="banknote"></span>
+                <h3>مصادر الدخل</h3>
+                <button type="button" class="mini-action-btn" data-action="add-invoice">+ إيراد</button>
+              </div>
+              <div class="breakdown-body" id="incomeBreakdown"></div>
+            </div>
+          </div>
+
+          <!-- Upcoming Hearings & Open Tasks -->
+          <div class="breakdown-grid" id="listsSection">
+            <div class="panel-card list-panel">
+              <div class="list-panel-head">
+                <div class="panel-head-title">
+                  <span class="accent-bar-v"></span>
+                  <span class="ico-gold" data-icon="calendar"></span>
+                  <h3>الجلسات القادمة</h3>
+                </div>
+                <div class="list-head-actions">
+                  <button type="button" class="pill-outline-btn" data-action="open-reminders">
+                    <span data-icon="message"></span>
+                    <span>تذكير جلسات بكرة</span>
+                  </button>
+                  <button type="button" class="pill-outline-btn" data-route="calendar">عرض الكل</button>
+                </div>
+              </div>
+              <div id="upcomingHearingsList"></div>
+            </div>
+
+            <div class="panel-card list-panel" id="openTasksCard">
+              <div class="list-panel-head">
+                <div class="panel-head-title">
+                  <span class="accent-bar-v"></span>
+                  <span class="ico-gold" data-icon="check-square"></span>
+                  <h3>مهام مفتوحة</h3>
+                </div>
+                <div class="list-head-actions">
+                  <button type="button" class="pill-outline-btn" data-action="add-task">+ مهمة</button>
+                  <button type="button" class="pill-outline-btn" data-route="calendar">عرض الكل</button>
+                </div>
+              </div>
+              <div id="openTasksList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CASES VIEW -->
+        <section class="view" id="view-cases" data-view="cases">
+          <div class="subpage-header">
+            <div>
+              <h1>إدارة القضايا</h1>
+              <p class="subpage-sub">متابعة جميع القضايا والمحاكم والدرجات القضائية</p>
+            </div>
+            <button type="button" class="btn-gold" data-action="add-case">
+              <span data-icon="plus"></span>
+              <span>قضية جديدة</span>
+            </button>
+          </div>
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span data-icon="search"></span>
+              <input type="search" id="casesSearchInput" placeholder="ابحث برقم القضية، المحكمة، الخصم، أو اسم الموكل..." />
+            </div>
+            <div class="filter-pills" id="casesFilterPills">
+              <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+              <button type="button" class="filter-pill" data-filter="active">نشطة</button>
+              <button type="button" class="filter-pill" data-filter="postponed">مؤجلة</button>
+              <button type="button" class="filter-pill" data-filter="closed">منتهية</button>
+            </div>
+          </div>
+          <div class="cards-stack" id="casesListContainer"></div>
+        </section>
+
+        <!-- CALENDAR / AGENDA VIEW (matches Photo 10!) -->
+        <section class="view" id="view-calendar" data-view="calendar">
+          <div class="subpage-header">
+            <div>
+              <h1>الأجندة والتقويم</h1>
+              <p class="subpage-sub">كل مواعيدك في مكان واحد: الجلسات، المهام، مقابلات الموكلين، والطعون</p>
+            </div>
+            <button type="button" class="btn-gold" data-action="add-event">
+              <span data-icon="plus"></span>
+              <span>إضافة موعد</span>
+            </button>
+          </div>
+
+          <!-- Category Filter Chips matching Photo 10 -->
+          <div class="agenda-chip-row" id="calendarCategoryChips">
+            <button type="button" class="agenda-chip active" data-cat="all">الكل</button>
+            <button type="button" class="agenda-chip chip-hearing" data-cat="hearing"><i class="chip-dot"></i> جلسة</button>
+            <button type="button" class="agenda-chip chip-proc" data-cat="procedure"><i class="chip-dot"></i> إجراء (إعلان، شهر عقاري...)</button>
+            <button type="button" class="agenda-chip chip-reminder" data-cat="reminder"><i class="chip-dot"></i> تذكير</button>
+            <button type="button" class="agenda-chip chip-personal" data-cat="personal"><i class="chip-dot"></i> شخصي</button>
+            <button type="button" class="agenda-chip chip-fee" data-cat="fee"><i class="chip-dot"></i> أتعاب مستحقة</button>
+            <button type="button" class="agenda-chip chip-other" data-cat="other"><i class="chip-dot"></i> أخرى</button>
+          </div>
+
+          <div class="calendar-layout">
+            <div class="panel-card calendar-panel">
+              <div class="calendar-nav">
+                <button type="button" class="cal-arrow-btn" id="calPrevMonth" aria-label="الشهر السابق">
+                  <span data-icon="chevron-right"></span>
+                </button>
+                <div class="cal-month-wrap">
+                  <h2 id="calMonthTitle">ديسمبر 2026</h2>
+                  <button type="button" class="cal-today-btn" id="calTodayBtn">اليوم</button>
+                </div>
+                <button type="button" class="cal-arrow-btn" id="calNextMonth" aria-label="الشهر التالي">
+                  <span data-icon="chevron-left"></span>
+                </button>
+              </div>
+              <div class="calendar-weekdays">
+                <span>السبت</span>
+                <span class="is-sunday">الأحد</span>
+                <span>الإثنين</span>
+                <span>الثلاثاء</span>
+                <span>الأربعاء</span>
+                <span>الخميس</span>
+                <span>الجمعة</span>
+              </div>
+              <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <div class="panel-card selected-day-panel">
+              <div class="list-panel-head">
+                <div>
+                  <h3 id="selectedDayTitle">مواعيد اليوم</h3>
+                  <p class="sub-muted" id="selectedDaySubtitle">اختر يوماً من التقويم لعرض المواعيد</p>
+                </div>
+                <button type="button" class="pill-outline-btn" id="addEventOnSelectedBtn">+ موعد</button>
+              </div>
+              <div id="selectedDayEvents"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLIENTS VIEW -->
+        <section class="view" id="view-clients" data-view="clients">
+          <div class="subpage-header">
+            <div>
+              <h1>سجل الموكلين</h1>
+              <p class="subpage-sub">إدارة بيانات الموكلين والأتعاب ودعوات بوابة الموكل</p>
+            </div>
+            <button type="button" class="btn-gold" data-action="add-client">
+              <span data-icon="user-plus"></span>
+              <span>موكل جديد</span>
+            </button>
+          </div>
+          <div class="toolbar-row">
+            <div class="search-box">
+              <span data-icon="search"></span>
+              <input type="search" id="clientsSearchInput" placeholder="ابحث باسم الموكل أو رقم الهاتف..." />
+            </div>
+          </div>
+          <div class="clients-grid" id="clientsListContainer"></div>
+        </section>
+
+        <!-- MORE VIEW -->
+        <section class="view" id="view-more" data-view="more">
+          <div class="subpage-header">
+            <div>
+              <h1>المزيد والأدوات</h1>
+              <p class="subpage-sub">كل أدوات مكتب الأستاذ <span data-office-short>محمد عبدالوارث</span> في مكان واحد</p>
+            </div>
+          </div>
+          <div class="more-grid">
+            <button type="button" class="more-tile" data-action="open-ai">
+              <span class="more-tile-ico ico-navy-gold" data-icon="bot"></span>
+              <div><strong>المساعد القانوني الذكي</strong><span>استشارات وصياغة ودفوع قانونية</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="open-finance">
+              <span class="more-tile-ico ico-gold-navy" data-icon="wallet"></span>
+              <div><strong>الأتعاب والمصروفات</strong><span>الفواتير والدفعات ومصروفات القضايا</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="open-reminders">
+              <span class="more-tile-ico ico-navy-gold" data-icon="message"></span>
+              <div><strong>تذكيرات واتساب</strong><span>إرسال رسائل الجلسات للموكلين بضغطة واحدة</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="open-settings">
+              <span class="more-tile-ico ico-gold-navy" data-icon="settings"></span>
+              <div><strong>إعدادات المكتب</strong><span>تعديل اسم المكتب، الهاتف، العنوان ورقم القيد</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="start-tour">
+              <span class="more-tile-ico ico-navy-gold" data-icon="play"></span>
+              <div><strong>الجولة الإرشادية</strong><span>شرح سريع لأهم أقسام الموقع</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="load-demo">
+              <span class="more-tile-ico ico-gold-navy" data-icon="sparkles"></span>
+              <div><strong>تحميل بيانات تجريبية</strong><span>معاينة الموقع ممتلئ بقضايا وجلسات وأرقام</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="open-sync">
+              <span class="more-tile-ico ico-navy-gold" data-icon="cloud"></span>
+              <div><strong>المزامنة السحابية (Supabase)</strong><span id="moreSyncSubtitle">مزامنة فورية بين الآيفون والكمبيوتر</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="install-app">
+              <span class="more-tile-ico ico-gold-navy" data-icon="download"></span>
+              <div><strong>تثبيت البرنامج على جهازك</strong><span>للهاتف (أندرويد / آيفون) وكمبيوتر ويندوز</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="export-data">
+              <span class="more-tile-ico ico-navy-gold" data-icon="download"></span>
+              <div><strong>نسخة احتياطية JSON</strong><span>حفظ جميع بيانات المكتب على جهازك</span></div>
+            </button>
+            <button type="button" class="more-tile" data-action="import-data">
+              <span class="more-tile-ico ico-gold-navy" data-icon="folder-plus"></span>
+              <div><strong>استيراد نسخة احتياطية</strong><span>نقل البيانات بين الهاتف وكمبيوتر ويندوز</span></div>
+            </button>
+            <button type="button" class="more-tile more-tile-danger" data-action="reset-data">
+              <span class="more-tile-ico ico-danger" data-icon="trash"></span>
+              <div><strong>تصفير البيانات</strong><span>العودة للوضع الفارغ (0) للبدء من جديد</span></div>
+            </button>
+          </div>
+
+          <div class="panel-card note-card">
+            <div class="panel-head-title">
+              <span class="ico-gold" data-icon="shield-check"></span>
+              <h3>جاهز للتخصيص والتوسعة</h3>
+            </div>
+            <p class="sub-muted">هذا الإصدار تم بناؤه خصيصاً لمكتب الأستاذ <strong data-office-lawyer>محمد عبدالوارث</strong> مع حفظ البيانات محلياً في المتصفح (`localStorage`). فور إرسال باقي الصور لصفحات القضايا والموكلين والمزيد سيتم مطابقة كل تفصيل إضافي مباشرة.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Floating Help Button (matches Screenshots) -->
+    <button type="button" class="floating-help-btn" id="floatingHelpBtn" aria-label="مساعدة وجولة إرشادية">
+      <span class="help-play-ring" data-icon="play"></span>
+      <span>مساعدة</span>
+    </button>
+
+    <!-- Bottom Mobile Navigation Bar (exact style from Screenshots) -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="التنقل السفلي">
+      <button type="button" class="bottom-nav-item active" data-route="home">
+        <span class="bnav-icon-wrap" data-icon="home"></span>
+        <span class="bnav-label">الرئيسية</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-route="cases">
+        <span class="bnav-icon-wrap" data-icon="briefcase"></span>
+        <span class="bnav-label">القضايا</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-route="calendar">
+        <span class="bnav-icon-wrap" data-icon="calendar"></span>
+        <span class="bnav-label">التقويم</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-route="clients">
+        <span class="bnav-icon-wrap" data-icon="users"></span>
+        <span class="bnav-label">الموكلين</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-route="more">
+        <span class="bnav-icon-wrap" data-icon="grid"></span>
+        <span class="bnav-label">المزيد</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="إغلاق">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Guided Tour Popover (Matches Photo 10!) -->
+  <div class="tour-overlay" id="tourOverlay" hidden>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+      <div class="tour-card-top-bar"></div>
+      <div class="tour-head">
+        <button type="button" class="tour-close" id="tourCloseBtn" aria-label="إنهاء الجولة">
+          <span data-icon="x"></span>
+        </button>
+        <span class="tour-step-counter" id="tourCounter" dir="ltr">1 / 6</span>
+      </div>
+      <div class="tour-content">
+        <h3 id="tourTitle">الأجندة</h3>
+        <p id="tourText">كل مواعيدك في مكان واحد: الجلسات، المهام، مقابلات الموكلين، المواعيد النهائية للطعون، والأتعاب المستحقة.</p>
+      </div>
+      <div class="tour-actions">
+        <button type="button" class="btn-navy" id="tourNextBtn">التالي ←</button>
+        <button type="button" class="btn-ghost" id="tourPrevBtn" hidden>السابق</button>
+      </div>
+      <div class="tour-progress-track">
+        <div class="tour-progress-fill" id="tourProgressFill" style="width: 16%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="sync.js" defer></script>
+</body>
+</html>
